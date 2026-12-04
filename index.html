@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>MFU – More For You | เทียบราคาต่อหน่วย</title>
+<script>
+  // ตั้งธีมก่อนหน้าเว็บแสดงผล กันหน้าจอกะพริบเป็นสีขาวตอนเปิดโหมดกลางคืน
+  (function(){
+    var t = 'light';
+    try {
+      t = localStorage.getItem('mfu-theme') ||
+          (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    } catch(e){}
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ===== สีโหมดกลางวัน ===== */
+  :root{
+    color-scheme:light;
+    --bg:#fafafa; --card:#ffffff; --line:#ececec; --text:#1c1c1e;
+    --muted:#8a8a8e; --soft:#f3f3f5; --primary:#1c1c1e; --on-primary:#ffffff;
+    --sub:#555555; --sub2:#444444; --dash:#d4d4d8; --focus:#bdbdc2; --input-focus:#ffffff;
+    --best:#16a34a; --best-soft:#ecfdf3; --warn:#b45309; --warn-soft:#fffbeb;
+    --bad:#dc2626; --bad-soft:#fef2f2;
+    --accent:#4f46e5; --accent-soft:#eef2ff; --accent-line:#c7d2fe; --accent-hover:#e0e7ff;
+    --bad-line:#fecaca; --bad-hover:#fee2e2;
+    --menu-shadow:0 12px 32px rgba(0,0,0,.14);
+    --bar-bg:rgba(255,255,255,.92); --thumb-shadow:0 1px 4px rgba(0,0,0,.18);
+    --radius:18px;
+  }
+  /* ===== สีโหมดกลางคืน ===== */
+  [data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#0f0f10; --card:#1a1a1c; --line:#2c2c2e; --text:#f2f2f7;
+    --muted:#8e8e93; --soft:#2a2a2d; --primary:#f2f2f7; --on-primary:#1c1c1e;
+    --sub:#b4b4b8; --sub2:#c7c7cc; --dash:#3a3a3c; --focus:#5a5a5e; --input-focus:#232326;
+    --best:#22c55e; --best-soft:rgba(34,197,94,.12); --warn:#fbbf24; --warn-soft:rgba(251,191,36,.10);
+    --bad:#f87171; --bad-soft:rgba(248,113,113,.12);
+    --accent:#a5b4fc; --accent-soft:rgba(129,140,248,.14); --accent-line:rgba(129,140,248,.35); --accent-hover:rgba(129,140,248,.24);
+    --bad-line:rgba(248,113,113,.32); --bad-hover:rgba(248,113,113,.22);
+    --menu-shadow:0 12px 32px rgba(0,0,0,.55);
+    --bar-bg:rgba(26,26,28,.88); --thumb-shadow:0 1px 4px rgba(0,0,0,.6);
+  }
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:"Noto Sans Thai",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:16px;line-height:1.5;padding-bottom:110px;
+    transition:background-color .3s, color .3s;
+  }
+  .card,.rank,.summary,.empty,details.howto,.btn,.chip span,.field input,.dd-btn,.dd-menu,.bar{
+    transition:background-color .3s, border-color .3s, color .3s, box-shadow .2s;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:0 16px}
+
+  /* Header */
+  header{padding:28px 0 12px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .logo{display:flex;align-items:center;gap:10px;min-width:0}
+  .logo-mark{
+    flex:none;width:40px;height:40px;border-radius:12px;background:var(--primary);color:var(--on-primary);
+    display:grid;place-items:center;font-weight:700;font-size:15px;letter-spacing:.5px
+  }
+  .logo h1{margin:0;font-size:20px;font-weight:700}
+  .logo small{display:block;color:var(--muted);font-size:13px;font-weight:400;margin-top:-2px}
+  .intro{color:var(--sub);font-size:15px;margin:14px 0 0}
+
+  /* ===== สวิตช์กลางวัน/กลางคืน ===== */
+  .theme-toggle{
+    flex:none;border:none;background:transparent;padding:6px;margin:-6px;cursor:pointer;
+    border-radius:999px;color:var(--text)
+  }
+  .theme-toggle:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .track{
+    position:relative;display:block;width:60px;height:32px;border-radius:999px;
+    background:var(--soft);border:1px solid var(--line);padding:2px;
+    transition:background-color .3s, border-color .3s
+  }
+  .track-icon{
+    position:absolute;top:50%;width:14px;height:14px;transform:translateY(-50%);
+    color:var(--muted);opacity:.55
+  }
+  .track-icon.sun{left:8px}
+  .track-icon.moon{right:8px}
+  .thumb{
+    position:relative;z-index:1;display:grid;place-items:center;
+    width:26px;height:26px;border-radius:50%;background:var(--card);box-shadow:var(--thumb-shadow);
+    transition:transform .35s cubic-bezier(.4,1.4,.6,1), background-color .3s
+  }
+  .thumb svg{position:absolute;width:16px;height:16px;transition:opacity .25s, transform .35s}
+  .thumb .sun{color:#f59e0b;opacity:1;transform:rotate(0) scale(1)}
+  .thumb .moon{color:#a5b4fc;opacity:0;transform:rotate(-90deg) scale(.5)}
+  [data-theme="dark"] .thumb{transform:translateX(28px)}
+  [data-theme="dark"] .thumb .sun{opacity:0;transform:rotate(90deg) scale(.5)}
+  [data-theme="dark"] .thumb .moon{opacity:1;transform:rotate(0) scale(1)}
+  @media (prefers-reduced-motion: reduce){
+    .thumb,.thumb svg,body,.card{transition:none !important}
+  }
+
+  /* How-to */
+  details.howto{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    margin:16px 0;padding:0 16px
+  }
+  details.howto summary{
+    list-style:none;cursor:pointer;padding:14px 0;font-weight:600;font-size:15px;
+    display:flex;justify-content:space-between;align-items:center
+  }
+  details.howto summary::-webkit-details-marker{display:none}
+  details.howto summary::after{content:"＋";color:var(--muted);font-weight:400}
+  details.howto[open] summary::after{content:"－"}
+  details.howto ol{margin:0 0 16px;padding-left:20px;color:var(--sub);font-size:14px}
+  details.howto li{margin-bottom:6px}
+
+  /* Toolbar */
+  .toolbar{display:flex;gap:8px;margin:8px 0 16px}
+  .btn{
+    border:1px solid var(--line);background:var(--card);color:var(--text);
+    border-radius:14px;padding:10px 14px;font:inherit;font-size:14px;font-weight:600;
+    cursor:pointer;min-height:44px;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px
+  }
+  .btn svg{width:16px;height:16px;flex:none}
+  .btn:active{transform:scale(.97)}
+  .toolbar .btn{flex:1}
+  .btn.demo{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent)}
+  .btn.demo:hover{background:var(--accent-hover)}
+  .btn.reset{background:var(--bad-soft);border-color:var(--bad-line);color:var(--bad)}
+  .btn.reset:hover{background:var(--bad-hover)}
+  .btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+  .section-title{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.4px;margin:24px 0 10px;text-transform:uppercase}
+
+  /* Product card */
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;margin-bottom:12px
+  }
+  .card.is-best{border-color:var(--best);box-shadow:0 0 0 3px var(--best-soft)}
+  .card-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .badge{
+    flex:none;width:32px;height:32px;border-radius:10px;background:var(--soft);
+    display:grid;place-items:center;font-weight:700;font-size:14px
+  }
+  .card.is-best .badge{background:var(--best);color:#fff}
+  .name{
+    flex:1;border:none;font:inherit;font-weight:600;font-size:16px;padding:6px 0;
+    background:transparent;color:var(--text);min-width:0
+  }
+  .name::placeholder{color:var(--muted)}
+  .name:focus{outline:none;border-bottom:1px dashed var(--line)}
+  .del{
+    flex:none;width:36px;height:36px;border-radius:10px;border:none;background:transparent;
+    color:var(--muted);font-size:20px;cursor:pointer
+  }
+  .del:active{background:var(--soft)}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  .field input{
+    width:100%;height:48px;border:1px solid var(--line);border-radius:12px;
+    padding:0 12px;font:inherit;font-size:16px;background:var(--bg);color:var(--text);
+    appearance:none;-webkit-appearance:none
+  }
+  .field input::placeholder{color:var(--muted)}
+  .field input:focus{outline:none;border-color:var(--focus);background:var(--input-focus)}
+  .size-row{display:flex;gap:6px}
+  .size-row input{flex:1;min-width:0}
+
+  /* ===== ดรอปดาวน์เลือกหน่วย (มุมมน) ===== */
+  .dd{position:relative;flex:none;width:78px}
+  .dd-btn{
+    width:100%;height:48px;border:1px solid var(--line);border-radius:12px;
+    background:var(--bg);color:var(--text);font:inherit;font-size:16px;
+    display:flex;align-items:center;justify-content:center;gap:4px;padding:0 6px;cursor:pointer
+  }
+  .dd-btn svg{width:12px;height:12px;color:var(--muted);flex:none;transition:transform .2s}
+  .dd-btn:focus-visible,.dd.open .dd-btn{outline:none;border-color:var(--focus);background:var(--input-focus)}
+  .dd.open .dd-btn svg{transform:rotate(180deg)}
+  .dd-menu{
+    position:absolute;right:0;top:calc(100% + 6px);min-width:100%;margin:0;padding:6px;
+    list-style:none;background:var(--card);border:1px solid var(--line);
+    border-radius:16px;box-shadow:var(--menu-shadow);z-index:30
+  }
+  .dd-menu.up{top:auto;bottom:calc(100% + 6px)}
+  .dd-menu[hidden]{display:none}
+  .dd-menu li{
+    padding:9px 12px;border-radius:10px;text-align:center;cursor:pointer;
+    font-size:15px;white-space:nowrap;color:var(--text)
+  }
+  .dd-menu li + li{margin-top:2px}
+  .dd-menu li:hover,.dd-menu li:focus{background:var(--soft);outline:none}
+  .dd-menu li[aria-selected="true"]{background:var(--primary);color:var(--on-primary);font-weight:600}
+
+  /* Promo chips */
+  .promo-label{font-size:12px;color:var(--muted);margin:14px 0 6px}
+  .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{position:relative;flex:none}
+  .chip input{position:absolute;opacity:0;pointer-events:none}
+  .chip span{
+    display:inline-block;padding:9px 14px;border-radius:999px;border:1px solid var(--line);
+    font-size:14px;white-space:nowrap;cursor:pointer;background:var(--card);color:var(--text);min-height:40px
+  }
+  .chip input:checked + span{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+  .promo-fields{margin-top:10px}
+  .promo-fields[hidden]{display:none}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px}
+
+  .mini{
+    margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);
+    display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--muted)
+  }
+  .mini b{color:var(--text);font-size:17px}
+  .card.is-best .mini b{color:var(--best)}
+
+  .add{
+    width:100%;border:1.5px dashed var(--dash);background:transparent;border-radius:var(--radius);
+    padding:16px;font:inherit;font-weight:600;color:var(--sub);cursor:pointer;min-height:56px
+  }
+  .add:active{background:var(--soft)}
+
+  /* Results */
+  .empty{
+    text-align:center;color:var(--muted);font-size:14px;padding:28px 16px;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius)
+  }
+  .notice{
+    background:var(--warn-soft);color:var(--warn);border-radius:14px;padding:12px 14px;
+    font-size:13px;margin-bottom:12px
+  }
+  .group-title{font-size:14px;font-weight:600;margin:16px 0 8px}
+  .rank{
+    display:flex;gap:12px;align-items:center;background:var(--card);
+    border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:8px
+  }
+  .rank.first{border-color:var(--best);background:var(--best-soft)}
+  .rank-no{
+    flex:none;width:34px;height:34px;border-radius:50%;background:var(--soft);
+    display:grid;place-items:center;font-weight:700;font-size:14px
+  }
+  .rank.first .rank-no{background:var(--best);color:#fff}
+  .rank-body{flex:1;min-width:0}
+  .rank-name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rank-sub{font-size:12px;color:var(--muted)}
+  .rank-right{text-align:right;flex:none}
+  .rank-price{font-weight:700;font-size:16px}
+  .tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;margin-top:2px}
+  .tag.good{background:var(--best);color:#fff}
+  .tag.bad{background:var(--bad-soft);color:var(--bad)}
+  .tag.tie{background:var(--best-soft);color:var(--best);border:1px solid var(--best)}
+  .summary{
+    font-size:14px;color:var(--sub2);background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:12px 14px;margin-top:4px
+  }
+  .summary b{color:var(--text)}
+
+  /* Sticky bottom bar */
+  .bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:10;
+    background:var(--bar-bg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))
+  }
+  .bar-inner{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .bar-text{flex:1;min-width:0}
+  .bar-text small{display:block;font-size:12px;color:var(--muted)}
+  .bar-text b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar .btn{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
+
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:32px 0 8px}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="top">
+      <div class="logo">
+        <div class="logo-mark">MFU</div>
+        <h1>More For You<small>เทียบราคาต่อหน่วย ดูโปรไหนคุ้มจริง</small></h1>
+      </div>
+
+      <!-- สวิตช์กลางวัน/กลางคืน -->
+      <button class="theme-toggle" id="themeBtn" role="switch" aria-checked="false" aria-label="เปลี่ยนเป็นโหมดกลางคืน">
+        <span class="track">
+          <svg class="track-icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <svg class="track-icon moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <span class="thumb">
+            <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+            </svg>
+            <svg class="moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </span>
+        </span>
+      </button>
+    </div>
+    <p class="intro">กรอกราคา ขนาด และโปรโมชันของแต่ละสินค้า ระบบจะคิดราคาต่อหน่วยให้ทันทีและบอกว่าชิ้นไหนคุ้มที่สุด</p>
+  </header>
+
+  <details class="howto">
+    <summary>วิธีใช้งาน</summary>
+    <ol>
+      <li>ใส่ <b>ราคาป้าย</b> ของสินค้า 1 ชิ้น และ <b>ขนาด</b> เช่น 500 ml</li>
+      <li>ถ้ามีโปร ให้เลือกประเภทโปร เช่น "ซื้อ 2 แถม 1" แล้วกรอกตัวเลข</li>
+      <li>กด <b>+ เพิ่มสินค้า</b> เพื่อเทียบหลายตัวพร้อมกัน</li>
+      <li>ดูผลด้านล่าง อันดับ 1 คือสินค้าที่ <b>ถูกที่สุดต่อหน่วย</b></li>
+      <li>กดสวิตช์ ☀︎/☾ มุมขวาบนเพื่อสลับโหมดกลางวันหรือกลางคืน</li>
+    </ol>
+  </details>
+
+  <div class="toolbar">
+    <button class="btn demo" id="demoBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 1.7L21.5 17.5l-1.7.8L19 20l-.8-1.7-1.7-.8 1.7-.8z"/></svg>
+      ลองดูตัวอย่าง
+    </button>
+    <button class="btn reset" id="resetBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+      ล้างทั้งหมด
+    </button>
+  </div>
+
+  <div class="section-title">สินค้าที่ต้องการเทียบ</div>
+  <div id="list"></div>
+  <button class="add" id="addBtn">+ เพิ่มสินค้า</button>
+
+  <div class="section-title" id="results-anchor">ผลการเปรียบเทียบ</div>
+  <div id="results"></div>
+
+  <footer>ไม่เก็บข้อมูลสินค้า ไม่ต้องล็อกอิน · คำนวณบนเครื่องของคุณทั้งหมด<br>MFU – More For You</footer>
+</div>
+
+<div class="bar">
+  <div class="bar-inner">
+    <div class="bar-text">
+      <small>คุ้มที่สุดตอนนี้</small>
+      <b id="barBest">ยังไม่มีข้อมูล</b>
+    </div>
+    <button class="btn" onclick="document.getElementById('results-anchor').scrollIntoView()">ดูผล</button>
+  </div>
+</div>
+
+<script>
+/* ===== ธีมกลางวัน/กลางคืน ===== */
+const root = document.documentElement;
+const themeBtn = document.getElementById('themeBtn');
+const metaTheme = document.querySelector('meta[name="theme-color"]');
+
+function applyTheme(t, save){
+  root.dataset.theme = t;
+  const dark = t === 'dark';
+  themeBtn.setAttribute('aria-checked', dark);
+  themeBtn.setAttribute('aria-label', dark ? 'เปลี่ยนเป็นโหมดกลางวัน' : 'เปลี่ยนเป็นโหมดกลางคืน');
+  metaTheme.setAttribute('content', dark ? '#0f0f10' : '#ffffff');
+  if (save){ try { localStorage.setItem('mfu-theme', t); } catch(e){} }
+}
+applyTheme(root.dataset.theme || 'light');
+
+themeBtn.addEventListener('click', () => {
+  applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
+});
+
+// ถ้าผู้ใช้ยังไม่เคยกดเลือกเอง ให้เปลี่ยนตามการตั้งค่าของเครื่อง
+try {
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+    try { if (localStorage.getItem('mfu-theme')) return; } catch(_){}
+    applyTheme(e.matches ? 'dark' : 'light');
+  });
+} catch(e){}
+
+/* ===== ตัวคำนวณ ===== */
+const UNITS = {
+  ml:{label:'ml', group:'vol', factor:1},
+  l: {label:'L',  group:'vol', factor:1000},
+  g: {label:'g',  group:'wt',  factor:1},
+  kg:{label:'kg', group:'wt',  factor:1000},
+  pc:{label:'ชิ้น',group:'cnt', factor:1}
+};
+const GROUPS = {
+  vol:{name:'ปริมาตร (ของเหลว)', base:'ml', per:100},
+  wt: {name:'น้ำหนัก', base:'g', per:100},
+  cnt:{name:'จำนวนชิ้น', base:'ชิ้น', per:1}
+};
+const PROMOS = [
+  {key:'none',   label:'ไม่มีโปร'},
+  {key:'pct',    label:'ลด %'},
+  {key:'amt',    label:'ลดเป็นบาท'},
+  {key:'bxgy',   label:'ซื้อ X แถม Y'},
+  {key:'bundle', label:'เหมา X ชิ้น'}
+];
+
+let items = [];
+let uid = 0;
+const $list = document.getElementById('list');
+const $results = document.getElementById('results');
+const $barBest = document.getElementById('barBest');
+
+const num = v => { const n = parseFloat(String(v).replace(/,/g,'')); return isNaN(n) ? 0 : n; };
+const money = v => v.toLocaleString('th-TH',{minimumFractionDigits:0,maximumFractionDigits:2});
+const unitFmt = v => v.toLocaleString('th-TH',{minimumFractionDigits:3,maximumFractionDigits:3});
+const letter = i => String.fromCharCode(65 + (i % 26));
+// เทียบทศนิยมแบบมีค่าเผื่อ กันกรณีอย่าง 0.1+0.2 ที่ไม่เท่ากับ 0.3 พอดี
+const same = (a, b) => Math.abs(a - b) <= Math.max(a, b) * 1e-9;
+
+/* ===== ดรอปดาวน์เลือกหน่วย ===== */
+function closeAllDD(except){
+  document.querySelectorAll('.dd.open').forEach(d => {
+    if (d === except) return;
+    d.classList.remove('open');
+    d.querySelector('.dd-btn').setAttribute('aria-expanded', 'false');
+    d.querySelector('.dd-menu').hidden = true;
+  });
+}
+document.addEventListener('click', e => { if (!e.target.closest('.dd')) closeAllDD(); });
+
+function setupDropdown(el, it){
+  const dd = el.querySelector('.dd');
+  const btn = dd.querySelector('.dd-btn');
+  const val = dd.querySelector('.dd-val');
+  const menu = dd.querySelector('.dd-menu');
+  const opts = [...menu.querySelectorAll('li')];
+
+  function sync(){
+    val.textContent = UNITS[it.unit].label;
+    opts.forEach(li => li.setAttribute('aria-selected', li.dataset.v === it.unit));
+  }
+  function open(){
+    closeAllDD(dd);
+    dd.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+    menu.hidden = false;
+    // ถ้าพื้นที่ด้านล่างไม่พอ ให้เปิดขึ้นด้านบน
+    menu.classList.remove('up');
+    const r = dd.getBoundingClientRect();
+    const need = menu.offsetHeight + 12;
+    const below = window.innerHeight - r.bottom - 90;
+    if (below < need && r.top > need) menu.classList.add('up');
+    (opts.find(li => li.dataset.v === it.unit) || opts[0]).focus();
+  }
+  function close(refocus){
+    dd.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
+    menu.hidden = true;
+    if (refocus) btn.focus();
+  }
+  function choose(v){
+    it.unit = v;
+    sync();
+    close(true);
+    update();
+  }
+
+  btn.addEventListener('click', () => dd.classList.contains('open') ? close() : open());
+  btn.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); open(); }
+  });
+  opts.forEach((li, i) => {
+    li.addEventListener('click', () => choose(li.dataset.v));
+    li.addEventListener('keydown', e => {
+      if (e.key === 'ArrowDown'){ e.preventDefault(); opts[(i + 1) % opts.length].focus(); }
+      else if (e.key === 'ArrowUp'){ e.preventDefault(); opts[(i - 1 + opts.length) % opts.length].focus(); }
+      else if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); choose(li.dataset.v); }
+      else if (e.key === 'Escape'){ e.preventDefault(); close(true); }
+      else if (e.key === 'Tab'){ close(); }
+    });
+  });
+  sync();
+}
+
+function promoFieldsHTML(id){
+  return `
+  <div class="promo-fields" data-for="pct" hidden>
+    <div class="field"><label>ลดกี่เปอร์เซ็นต์ (%)</label>
+      <input type="text" inputmode="decimal" data-k="pct" placeholder="เช่น 20"></div>
+  </div>
+  <div class="promo-fields" data-for="amt" hidden>
+    <div class="field"><label>ลดกี่บาท (ต่อชิ้น)</label>
+      <input type="text" inputmode="decimal" data-k="amt" placeholder="เช่น 30"></div>
+  </div>
+  <div class="promo-fields" data-for="bxgy" hidden>
+    <div class="grid">
+      <div class="field"><label>ซื้อ (ชิ้น)</label>
+        <input type="text" inputmode="numeric" data-k="x" placeholder="2"></div>
+      <div class="field"><label>แถม (ชิ้น)</label>
+        <input type="text" inputmode="numeric" data-k="y" placeholder="1"></div>
+    </div>
+    <div class="hint">จ่ายเงินตามจำนวนที่ซื้อ แต่ได้สินค้ารวมจำนวนที่แถมด้วย</div>
+  </div>
+  <div class="promo-fields" data-for="bundle" hidden>
+    <div class="grid">
+      <div class="field"><label>จำนวน (ชิ้น)</label>
+        <input type="text" inputmode="numeric" data-k="bx" placeholder="3"></div>
+      <div class="field"><label>ราคารวม (บาท)</label>
+        <input type="text" inputmode="decimal" data-k="bp" placeholder="100"></div>
+    </div>
+    <div class="hint">เช่น "3 ชิ้น 100 บาท" ราคาป้ายด้านบนจะไม่ถูกนำมาคิด</div>
+  </div>`;
+}
+
+function addItem(data = {}){
+  const id = ++uid;
+  const it = Object.assign({id, name:'', price:'', size:'', unit:'ml', promo:'none',
+    pct:'', amt:'', x:'', y:'', bx:'', bp:''}, data);
+  items.push(it);
+
+  const el = document.createElement('div');
+  el.className = 'card';
+  el.dataset.id = id;
+  el.innerHTML = `
+    <div class="card-head">
+      <div class="badge"></div>
+      <input class="name" data-k="name" placeholder="ชื่อสินค้า" aria-label="ชื่อสินค้า">
+      <button class="del" aria-label="ลบสินค้า">×</button>
+    </div>
+    <div class="grid">
+      <div class="field"><label>ราคาป้าย (บาท/ชิ้น)</label>
+        <input type="text" inputmode="decimal" data-k="price" placeholder="0.00"></div>
+      <div class="field"><label>ขนาดต่อชิ้น</label>
+        <div class="size-row">
+          <input type="text" inputmode="decimal" data-k="size" placeholder="0">
+          <div class="dd">
+            <button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="หน่วย">
+              <span class="dd-val">ml</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <ul class="dd-menu" role="listbox" hidden>
+              ${Object.entries(UNITS).map(([k,u])=>`<li role="option" tabindex="-1" data-v="${k}">${u.label}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="promo-label">โปรโมชัน</div>
+    <div class="chips">
+      ${PROMOS.map(p=>`<label class="chip"><input type="radio" name="promo-${id}" value="${p.key}"><span>${p.label}</span></label>`).join('')}
+    </div>
+    ${promoFieldsHTML(id)}
+    <div class="mini"><span class="mini-text">กรอกราคาและขนาด</span><b class="mini-val">–</b></div>
+  `;
+
+  el.querySelectorAll('[data-k]').forEach(inp => { inp.value = it[inp.dataset.k] ?? ''; });
+  el.querySelector(`input[value="${it.promo}"]`).checked = true;
+  togglePromo(el, it.promo);
+  setupDropdown(el, it);
+
+  el.addEventListener('input', e => {
+    const k = e.target.dataset.k;
+    if (k) it[k] = e.target.value;
+    if (e.target.type === 'radio'){ it.promo = e.target.value; togglePromo(el, it.promo); }
+    update();
+  });
+  el.addEventListener('change', e => {
+    if (e.target.type === 'radio'){ it.promo = e.target.value; togglePromo(el, it.promo); update(); }
+  });
+  el.querySelector('.del').addEventListener('click', () => {
+    items = items.filter(x => x.id !== id);
+    el.remove();
+    update();
+  });
+
+  $list.appendChild(el);
+  update();
+  return el;
+}
+
+function togglePromo(el, key){
+  el.querySelectorAll('.promo-fields').forEach(f => f.hidden = f.dataset.for !== key);
+}
+
+function calc(it){
+  const price = num(it.price), size = num(it.size), u = UNITS[it.unit];
+  if (!(size > 0)) return null;
+  let pay = price, count = 1, desc = '';
+
+  switch (it.promo){
+    case 'pct': {
+      const p = Math.min(Math.max(num(it.pct),0),100);
+      pay = price * (1 - p/100);
+      if (p) desc = `ลด ${p}%`;
+      break;
+    }
+    case 'amt': {
+      const d = num(it.amt);
+      pay = Math.max(price - d, 0);
+      if (d) desc = `ลด ${money(d)} บาท`;
+      break;
+    }
+    case 'bxgy': {
+      const x = Math.max(Math.floor(num(it.x)),0), y = Math.max(Math.floor(num(it.y)),0);
+      if (x >= 1){ pay = price * x; count = x + y; desc = `ซื้อ ${x} แถม ${y}`; }
+      break;
+    }
+    case 'bundle': {
+      const x = Math.max(Math.floor(num(it.bx)),0), bp = num(it.bp);
+      if (x >= 1 && bp > 0){ pay = bp; count = x; desc = `${x} ชิ้น ${money(bp)} บาท`; }
+      else return null;
+      break;
+    }
+  }
+  if (!(pay > 0)) return null;
+
+  const qtyBase = size * u.factor * count;
+  return {
+    pay, count, desc, group:u.group,
+    qtyBase, qtyText:`${money(size*count)} ${u.label}`,
+    unitPrice: pay / qtyBase
+  };
+}
+
+function perText(r){
+  const g = GROUPS[r.group];
+  return `฿${unitFmt(r.unitPrice)}/${g.base}`;
+}
+function perBigText(r){
+  const g = GROUPS[r.group];
+  return g.per === 1 ? '' : `≈ ฿${money(r.unitPrice * g.per)} ต่อ ${g.per} ${g.base}`;
+}
+
+function update(){
+  const cards = [...$list.children];
+  const calcs = items.map((it, i) => ({it, i, r: calc(it)}));
+  const nameOf = c => c.it.name.trim() || `สินค้า ${letter(c.i)}`;
+
+  calcs.forEach(({it, i, r}) => {
+    const el = cards.find(c => +c.dataset.id === it.id);
+    if (!el) return;
+    el.querySelector('.badge').textContent = letter(i);
+    el.querySelector('.name').placeholder = `สินค้า ${letter(i)}`;
+    el.querySelector('.mini-text').textContent = r ? `จ่าย ฿${money(r.pay)} ได้ ${r.qtyText}` : 'กรอกราคาและขนาด';
+    el.querySelector('.mini-val').textContent = r ? perText(r) : '–';
+    el.classList.remove('is-best');
+  });
+
+  const valid = calcs.filter(c => c.r);
+  const groups = {};
+  valid.forEach(c => (groups[c.r.group] ??= []).push(c));
+  const groupKeys = Object.keys(groups);
+
+  if (valid.length === 0){
+    $results.innerHTML = `<div class="empty">ยังไม่มีข้อมูล<br>กรอกราคาและขนาดอย่างน้อย 1 รายการเพื่อดูราคาต่อหน่วย<br>และเพิ่มรายการที่ 2 เพื่อเปรียบเทียบความคุ้ม</div>`;
+    $barBest.textContent = 'ยังไม่มีข้อมูล';
+    return;
+  }
+
+  let html = '';
+  if (groupKeys.length > 1){
+    html += `<div class="notice">มีสินค้าหลายประเภทหน่วย (เช่น ml กับ g) ระบบจึงแยกการจัดอันดับตามประเภทหน่วย</div>`;
+  }
+
+  let barText = '';
+  groupKeys.forEach(gk => {
+    const arr = groups[gk].sort((a,b) => a.r.unitPrice - b.r.unitPrice);
+    const best = arr[0].r.unitPrice;
+    const ties = arr.filter(c => same(c.r.unitPrice, best)).length;
+    const multi = arr.length > 1;
+    const allTied = multi && ties === arr.length;
+    const g = GROUPS[gk];
+
+    if (groupKeys.length > 1) html += `<div class="group-title">${g.name}</div>`;
+
+    arr.forEach((c, idx) => {
+      const isTop = same(c.r.unitPrice, best);
+      const diff = (c.r.unitPrice / best - 1) * 100;
+
+      let tag = '';
+      if (multi){
+        if (isTop) tag = ties > 1
+          ? `<span class="tag tie">คุ้มเท่ากัน</span>`
+          : `<span class="tag good">คุ้มที่สุด</span>`;
+        else tag = `<span class="tag bad">แพงกว่า ${diff < 0.05 ? '<0.1' : diff.toFixed(1)}%</span>`;
+      }
+
+      html += `
+        <div class="rank ${isTop && multi ? 'first' : ''}">
+          <div class="rank-no">${isTop ? 1 : idx + 1}</div>
+          <div class="rank-body">
+            <div class="rank-name">${escapeHTML(nameOf(c))}</div>
+            <div class="rank-sub">จ่าย ฿${money(c.r.pay)} · ได้ ${c.r.qtyText}${c.r.desc ? ' · ' + c.r.desc : ''}</div>
+            <div class="rank-sub">${perBigText(c.r)}</div>
+          </div>
+          <div class="rank-right">
+            <div class="rank-price">${perText(c.r)}</div>
+            ${tag}
+          </div>
+        </div>`;
+
+      if (isTop && multi){
+        const el = cards.find(x => +x.dataset.id === c.it.id);
+        el && el.classList.add('is-best');
+      }
+    });
+
+    if (!multi) return;
+
+    const topNames = arr.slice(0, ties).map(c => `<b>${escapeHTML(nameOf(c))}</b>`).join(' และ ');
+    if (allTied){
+      html += `<div class="summary">ทุกรายการคุ้มเท่ากันที่ <b>${perText(arr[0].r)}</b> เลือกตัวไหนก็ได้</div>`;
+    } else {
+      const b = arr[0], s = arr[ties];
+      const save = (1 - b.r.unitPrice / s.r.unitPrice) * 100;
+      const saveTxt = g.per > 1
+        ? `(ประหยัดได้ ฿${money((s.r.unitPrice - b.r.unitPrice) * g.per)} ทุก ๆ ${g.per} ${g.base})`
+        : `(ประหยัดได้ ฿${money(s.r.unitPrice - b.r.unitPrice)} ต่อชิ้น)`;
+      html += `<div class="summary">${topNames}${ties > 1 ? ' คุ้มเท่ากัน และ' : ''} ถูกกว่าอันดับถัดไปอยู่ <b>${save.toFixed(1)}%</b> ต่อหน่วย ${saveTxt}</div>`;
+    }
+
+    if (!barText){
+      barText = ties > 1
+        ? `${ties} รายการคุ้มเท่ากัน · ${perText(arr[0].r)}`
+        : `${nameOf(arr[0])} · ${perText(arr[0].r)}`;
+    }
+  });
+
+  $results.innerHTML = html;
+  $barBest.textContent = barText || 'เพิ่มสินค้าอีกรายการเพื่อเทียบ';
+}
+
+function escapeHTML(s){
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function resetAll(){
+  items = []; $list.innerHTML = '';
+  addItem(); addItem();
+}
+
+function loadDemo(){
+  items = []; $list.innerHTML = '';
+  addItem({name:'แชมพู A (ขวดใหญ่)', price:'399', size:'1000', unit:'ml'});
+  addItem({name:'แชมพู B (ลด 20%)', price:'259', size:'500', unit:'ml', promo:'pct', pct:'20'});
+  addItem({name:'แชมพู C (ซื้อ 2 แถม 1)', price:'189', size:'450', unit:'ml', promo:'bxgy', x:'2', y:'1'});
+  document.getElementById('results-anchor').scrollIntoView();
+}
+
+document.getElementById('addBtn').addEventListener('click', () => {
+  const el = addItem();
+  el.querySelector('[data-k="price"]').focus();
+});
+document.getElementById('resetBtn').addEventListener('click', resetAll);
+document.getElementById('demoBtn').addEventListener('click', loadDemo);
+
+resetAll();
+</script>
+</body>
+</html>
